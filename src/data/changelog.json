@@ -1,0 +1,17 @@
+[
+  {
+    "date": "Dec 2026",
+    "title": "One rail on every page",
+    "line": "On desktop the left rail now stays put on every page and only the content scrolls. Page changes are instant (the cross-page transitions are gone), every outside link opens in a new tab, the Folio preview is a fresh capture, the social links are redrawn, and Recent wins has the updated list."
+  },
+  {
+    "date": "Dec 2026",
+    "title": "Redesign: split home and product pages",
+    "line": "New home with a sticky rail on desktop and a single column on phones. Recent wins as a ledger, and five products of my free time, each with its own page: Campus Explorer, Glovebox, Puma, Gershwin and Doubles Rush. The take-home write-up is now the Puma page. Earlier work and Writing left the home page; the <a href=\"/writing/gtii/\">GTII report</a> is still here."
+  },
+  {
+    "date": "Dec 2026",
+    "title": "First version",
+    "line": "Home, Folio, Gershwin with four draft posts, the take-home case study, and the GTII report."
+  }
+]

@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import wins from '../data/wins.json';
+import products from '../data/products.json';
+import { EXT } from '../lib/ext';
+import site from '../data/site.json';
+
+type Win = { event: string; track: string; place: string; logo: string; logoDark?: string; logoClass: string; alt: string; link?: { label: string; url: string } };
+---
+<Base home description="Mikail Rahman. Currently building Folio: global exposure to the US economy.">
+  <div class="canvas">
+    <section id="wins" aria-labelledby="h-wins">
+      <h2 id="h-wins">Recent wins</h2>
+      <ol class="ledger">
+        {(wins as Win[]).map((w) => (
+          <li>
+            <span class:list={['logo', `l-${w.logoClass}`]}>
+              {w.logoDark
+                ? <picture><source srcset={`/assets/logos/${w.logoDark}`} media="(prefers-color-scheme: dark)" /><img src={`/assets/logos/${w.logo}`} alt={w.alt} /></picture>
+                : <img src={`/assets/logos/${w.logo}`} alt={w.alt} />}
+            </span>
+            <span class="ev">{w.event}</span>
+            <span class="tr">{w.track}</span>
+            <span class="pl">{w.place}</span>
+            {w.link
+              ? <span class="wl"><a href={w.link.url} {...EXT}>{w.link.label}<span class="x" aria-hidden="true">↗</span></a></span>
+              : <span class="wl none"></span>}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="products" aria-labelledby="h-products">
+      <h2 id="h-products">Products of my free time</h2>
+      <ul class="prods">
+        {products.map((p) => (
+          <li>
+            <a class="prod" href={p.href}>
+              <span class="ic"><img src={`/assets/icons/${p.icon}`} alt="" width="48" height="48" loading="lazy" /></span>
+              <span class="pt"><span class="pn">{p.name}</span><span class="pd" set:html={p.line} /></span>
+              <span class="go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <footer class="home-foot"><a href="/changelog/">This site is evolving · Updated&nbsp;{site.updated}</a></footer>
+  </div>
+</Base>

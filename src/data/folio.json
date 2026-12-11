@@ -1,0 +1,7 @@
+{
+  "links": [
+    { "key": "Website", "value": "tryfolio.io", "url": "https://tryfolio.io" },
+    { "key": "X", "value": "@try_folio", "url": "https://x.com/try_folio" },
+    { "key": "Web app", "value": "app.tryfolio.io", "url": "https://app.tryfolio.io" }
+  ]
+}

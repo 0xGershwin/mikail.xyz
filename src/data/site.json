@@ -1,0 +1,11 @@
+{
+  "name": "Mikail Rahman",
+  "updated": "Dec 2026",
+  "bio": "Studied Computer Science and Math at UWaterloo. Been writing code for the past 10&nbsp;years, and herding agents for the last&nbsp;3. Outside of work, I box. Inside of work, I try to think outside the box (yeah I&nbsp;know).",
+  "building": { "name": "Folio", "href": "/folio/", "caption": "Global exposure to the US&nbsp;Economy" },
+  "links": [
+    { "label": "X", "icon": "x", "url": "https://x.com/mikail_xyz" },
+    { "label": "GitHub", "icon": "github", "url": "https://github.com/MikailR" },
+    { "label": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/mikail-rahman/" }
+  ]
+}

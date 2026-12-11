@@ -1,0 +1,20 @@
+---
+// The take-home case study moved to /puma/. Static redirect so old links keep working.
+const to = '/puma/';
+const canonical = new URL(to, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Moved to Puma - Local Inference · Mikail Rahman</title>
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="noindex" />
+    <style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:64px 24px;background:#FAFAF8;color:#141413}a{color:inherit}@media (prefers-color-scheme:dark){body{background:#0F0F0E;color:#ECEBE7}}</style>
+  </head>
+  <body>
+    <p>This page moved to <a href={to}>Puma - Local Inference</a>.</p>
+  </body>
+</html>

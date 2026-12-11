@@ -1,0 +1,61 @@
+---
+import '../styles/site.css';
+import Rail from '../components/Rail.astro';
+import Back from '../components/Back.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Home renders its own sections in the pane (no back header, no subpage footer). */
+  home?: boolean;
+}
+const { title, description = 'Mikail Rahman. Building Folio.', home = false } = Astro.props;
+const fullTitle = title ? `${title} · Mikail Rahman` : 'Mikail Rahman';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class:list={['shell', home ? 'home' : 'subpage']}>
+    <div class="page">
+      <Rail home={home} />
+      <main class="pane" id="main" tabindex="-1">
+        {home ? <slot /> : (
+          <div class="col">
+            <Back />
+            <slot />
+            <Footer />
+          </div>
+        )}
+      </main>
+    </div>
+    <script is:inline>
+      // Desktop: only the pane scrolls, so give it focus (without scrolling) on load and after
+      // in-page jumps. That way Space, Page Down and the arrow keys scroll the content right away.
+      (() => {
+        const pane = document.getElementById('main');
+        const wide = matchMedia('(min-width:1024px)');
+        const focusPane = () => {
+          const a = document.activeElement;
+          if (wide.matches && (!a || a === document.body || pane.contains(a) === false && a.closest('.rail'))) pane.focus({ preventScroll: true });
+        };
+        focusPane();
+        addEventListener('hashchange', focusPane);
+      })();
+    </script>
+  </body>
+</html>

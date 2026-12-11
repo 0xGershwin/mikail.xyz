@@ -1,0 +1,17 @@
+{
+  "name": "mikail-xyz-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "astro": "^7.4.14",
+    "geist": "^1.9.2"
+  }
+}

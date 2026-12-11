@@ -1,0 +1,7 @@
+[
+  { "name": "University of Waterloo Campus Explorer", "href": "/campus-explorer/", "icon": "uwaterloo.svg", "line": "Walk the University of Waterloo campus in 3D, right in your&nbsp;browser." },
+  { "name": "Glovebox", "href": "/glovebox/", "icon": "glovebox.png", "line": "Web browsing and video for CarPlay, built to be used only while&nbsp;parked." },
+  { "name": "Puma - Local Inference", "href": "/puma/", "icon": "puma.png", "line": "A native iOS chat app where the language model runs on the phone. No server, so it keeps working in Airplane&nbsp;Mode." },
+  { "name": "Gershwin", "href": "/gershwin/", "icon": "gershwin.svg", "line": "How I build with AI: my own orchestration system, with the flows, results and <span class=\"nw\">bake-offs</span> written&nbsp;up." },
+  { "name": "Doubles Rush", "href": "/doubles-rush/", "icon": "doubles.png", "line": "A Trinidadian street-food game: serve doubles, beat the&nbsp;rush." }
+]

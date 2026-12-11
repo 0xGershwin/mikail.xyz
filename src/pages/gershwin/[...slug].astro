@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('gershwin');
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const TYPE_LABEL = { flow: 'Flow', built: 'Built with it', 'bake-off': 'Bake-off' } as const;
+const plain = post.data.summary.replace(/&nbsp;/g, ' ').replace(/&#8209;/g, '-');
+---
+<Base title={`${post.data.title} · Gershwin`} description={plain}>
+  <header class="fhead">
+    <div class="pmeta"><a class="t" href="/gershwin/">Gershwin</a><span>·</span><span class="t">{TYPE_LABEL[post.data.type]}</span>{post.data.status === 'draft' && <span class="s"><i></i>Draft</span>}</div>
+    <h1>{post.data.title}</h1>
+    <p set:html={post.data.summary} />
+    {post.data.status === 'draft' && (
+      <div class="draft"><i aria-hidden="true"><span class="dots"></span></i>Draft. A short placeholder until the full post is&nbsp;written.</div>
+    )}
+  </header>
+  <article class="essay">
+    <Content />
+  </article>
+  <p class="morelink"><a class="u-soft" href="/gershwin/">More notes on Gershwin</a></p>
+</Base>

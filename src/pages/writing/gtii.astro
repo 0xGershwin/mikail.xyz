@@ -1,0 +1,23 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const entry = (await getEntry('longform', 'gtii'))!;
+const { Content } = await render(entry);
+const d = entry.data as typeof entry.data & { originalTitle: string; intro: string; tldr: string; published: Date };
+---
+<Base title="The GTII report" description={d.description}>
+  <header class="fhead">
+    <p class="meta" style="margin:0 0 14px">Research report · <time datetime="2021-04-27">April 2021</time> · originally posted on r/GTII</p>
+    <h1>{d.title}</h1>
+    <p>Naked short selling, death spiral financing, and how a cashless dividend can force a short&nbsp;squeeze.</p>
+    <p class="disclaimer">This is historical research from April 2021, kept as it was written under its original title, “{d.originalTitle}”. It reflects what was known at the time, and it isn’t financial&nbsp;advice.</p>
+  </header>
+
+  <article class="essay report">
+    <p class="aside"><em>{d.intro}</em></p>
+    <div class="tldr"><span class="lab">TL;DR</span><p>{d.tldr}</p></div>
+    <Content />
+    <p class="sig">Mikail · April 27,&nbsp;2021</p>
+  </article>
+</Base>

@@ -1,0 +1,17 @@
+---
+// Static filter pages (/gershwin/flows/ etc.) so the filters work as plain links without JS.
+import Base from '../../layouts/Base.astro';
+import GershwinIndex from '../../components/GershwinIndex.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { filter: 'flows' }, props: { active: 'flow', label: 'Flows' } },
+    { params: { filter: 'built' }, props: { active: 'built', label: 'Built with it' } },
+    { params: { filter: 'bake-offs' }, props: { active: 'bake-off', label: 'Bake-offs' } },
+  ];
+}
+const { active, label } = Astro.props as { active: 'flow' | 'built' | 'bake-off'; label: string };
+---
+<Base title={`Gershwin: ${label}`}>
+  <GershwinIndex active={active} />
+</Base>

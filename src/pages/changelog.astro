@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import changes from '../data/changelog.json';
+---
+<Base title="Changelog" description="What changed on this site, and when.">
+  <header class="fhead">
+    <h1>This site is evolving</h1>
+    <p>What changed, and&nbsp;when.</p>
+  </header>
+  <ol class="changes">
+    {changes.map((c) => (
+      <li><div class="r">{c.title}</div><div class="dt">{c.date}</div><p class="x" set:html={c.line} /></li>
+    ))}
+  </ol>
+</Base>

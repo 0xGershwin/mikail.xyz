@@ -1,0 +1,9 @@
+---
+// Top of every subpage. Phones and tablets: compact avatar + name back to /.
+// Desktop (rail visible): a plain "← Home" link at the top of the right pane.
+import site from '../data/site.json';
+---
+<header class="sub-top">
+  <a class="back back-m" href="/"><img src="/assets/avatar.jpg" alt="" width="28" height="28" /><span class="nm">{site.name}</span></a>
+  <a class="back back-d" href="/"><span class="arrow" aria-hidden="true">←</span> Home</a>
+</header>

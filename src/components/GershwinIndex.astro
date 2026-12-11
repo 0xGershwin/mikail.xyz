@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props { active: 'all' | 'flow' | 'built' | 'bake-off' }
+const { active } = Astro.props;
+
+export const FILTERS = [
+  { key: 'all', label: 'All', href: '/gershwin/' },
+  { key: 'flow', label: 'Flows', href: '/gershwin/flows/' },
+  { key: 'built', label: 'Built with it', href: '/gershwin/built/' },
+  { key: 'bake-off', label: 'Bake-offs', href: '/gershwin/bake-offs/' },
+] as const;
+const TYPE_LABEL = { flow: 'Flow', built: 'Built', 'bake-off': 'Bake-off' } as const;
+
+const posts = (await getCollection('gershwin')).sort((a, b) => a.data.order - b.data.order);
+---
+<header class="ghead">
+  <img class="ic" src="/assets/icons/gershwin.svg" alt="" width="56" height="56" />
+  <h1>Gershwin</h1>
+  <p class="lede">Gershwin is what I call the way I build with AI. It isn’t an app. It’s my own orchestration setup: a crew of agents, each with one job, that I drive through apps I already&nbsp;use.</p>
+  <p class="lede">It’s fitted to how I work, so it isn’t meant for anyone else. These are notes on the flows, what they’ve made, and the bake-offs I&nbsp;run.</p>
+</header>
+
+
+<nav class="filters" aria-label="Filter posts">
+  {FILTERS.map((f) => (
+    <a href={f.href} data-filter={f.key} aria-current={f.key === active ? 'page' : undefined}>{f.label}</a>
+  ))}
+</nav>
+
+<div class="posts" aria-live="polite">
+  {posts.map((p) => (
+    <a class="post2" href={`/gershwin/${p.id}/`} data-type={p.data.type} hidden={active !== 'all' && p.data.type !== active}>
+      <span class="t">{TYPE_LABEL[p.data.type]}</span>
+      <span class="h">{p.data.title}</span>
+      <span class="s"><i></i>{p.data.status === 'draft' ? 'Draft' : ''}</span>
+      <span class="x" set:html={p.data.summary} />
+    </a>
+  ))}
+</div>
+
+<script src="../scripts/filters.js"></script>

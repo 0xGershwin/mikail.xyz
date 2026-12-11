@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { EXT } from '../lib/ext';
+
+export async function getStaticPaths() {
+  const items = await getCollection('products');
+  return items.map((entry) => ({ params: { product: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base title={d.title} description={d.description}>
+  <header class="phead">
+    <span class="ic pic"><img src={`/assets/icons/${d.icon}`} alt="" width="64" height="64" /></span>
+    <h1>{d.title}</h1>
+    <p class="outline" set:html={d.outline} />
+    <p class="meta">{d.meta.split(' · ').map((m, i, a) => <><span class="nw">{m}{i < a.length - 1 && '\u00a0·'}</span>{i < a.length - 1 && ' '}</>)}</p>
+  </header>
+
+  <dl class="status">
+    <div><dt>Status</dt><dd set:html={d.status} /></div>
+    {d.live && (
+      <div><dt>Try it</dt><dd>
+        {d.live.url
+          ? <a class="u" href={d.live.url} {...EXT}>{d.live.label}<span class="ext" aria-hidden="true">↗</span></a>
+          : <span class="ph" title="Link to come">{d.live.label}</span>}
+      </dd></div>
+    )}
+  </dl>
+
+  <article class="essay product">
+    <Content />
+  </article>
+
+  {d.notes.length > 0 && (
+    <div class="fine">
+      {d.notes.map((n) => <p set:html={n} />)}
+    </div>
+  )}
+</Base>
