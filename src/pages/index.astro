@@ -4,11 +4,20 @@ import wins from '../data/wins.json';
 import products from '../data/products.json';
 import { EXT } from '../lib/ext';
 import site from '../data/site.json';
+import posts from '../data/posts.json';
+import PostRow from '../components/PostRow.astro';
 
 type Win = { event: string; track: string; place: string; logo: string; logoDark?: string; logoClass: string; alt: string; link?: { label: string; url: string } };
 ---
 <Base home description="Mikail Rahman. Currently building Folio: global exposure to the US economy.">
   <div class="canvas">
+    <section id="blog" aria-labelledby="h-blog">
+      <h2 id="h-blog">Blog</h2>
+      <ul class="prods blog-list">
+        {posts.map((p) => <PostRow post={p} />)}
+      </ul>
+    </section>
+
     <section id="wins" aria-labelledby="h-wins">
       <h2 id="h-wins">Recent wins</h2>
       <ol class="ledger">

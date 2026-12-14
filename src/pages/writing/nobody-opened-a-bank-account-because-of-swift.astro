@@ -1,0 +1,21 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import cover from '../../data/swift-cover.html?raw';
+
+const entry = (await getEntry('longform', 'swift'))!;
+const { Content } = await render(entry);
+---
+<Base title={entry.data.title} description={entry.data.description} image="/img/writing/swift/og.jpg" imageAlt="Nobody ever opened a bank account because of SWIFT" type="article">
+  <header class="fhead post-head">
+    <p class="meta"><a href="/#blog">Blog</a> · <time datetime="2026-12-14">Dec 14, 2026</time> · 11 min read</p>
+    <h1>Nobody ever opened a bank account because of SWIFT.</h1>
+    <p>Why I'm building Folio for the billions of people crypto keeps leaving&nbsp;out.</p>
+  </header>
+
+  <article class="essay post-body">
+    <div class="post-cover" set:html={cover} />
+    <Content />
+    <p class="sig">Mikail · December 14,&nbsp;2026 · <a href="/folio/">More on Folio</a></p>
+  </article>
+</Base>

@@ -1,0 +1,12 @@
+---
+// One blog entry as a row: glossy thumbnail on the left, title, dek and date. Used on home and on /folio/.
+interface Props { post: { title: string; href: string; dek: string; date: string; dateLabel: string; read: string; icon: string } }
+const { post } = Astro.props;
+---
+<li>
+  <a class="prod post" href={post.href}>
+    <span class="ic ic-post"><picture><source type="image/webp" srcset={`/assets/icons/${post.icon}.webp`} /><img src={`/assets/icons/${post.icon}.png`} alt="" width="48" height="48" loading="lazy" /></picture></span>
+    <span class="pt"><span class="pn">{post.title}</span><span class="pd" set:html={post.dek} /><span class="pm"><time datetime={post.date}>{post.dateLabel}</time> · {post.read}</span></span>
+    <span class="go" aria-hidden="true">→</span>
+  </a>
+</li>

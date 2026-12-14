@@ -9,8 +9,14 @@ interface Props {
   description?: string;
   /** Home renders its own sections in the pane (no back header, no subpage footer). */
   home?: boolean;
+  /** Social card image, a path under public/ (e.g. /img/x/og.jpg). Adds og:image and a large Twitter card. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
 }
-const { title, description = 'Mikail Rahman. Building Folio.', home = false } = Astro.props;
+const { title, description = 'Mikail Rahman. Building Folio.', home = false, image, imageAlt, type = 'website' } = Astro.props;
+// Social cards need an absolute URL that resolves; the bare domain only redirects the root, so use www.
+const ogImage = image ? new URL(image, 'https://www.mikail.xyz').href : undefined;
 const fullTitle = title ? `${title} · Mikail Rahman` : 'Mikail Rahman';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -26,7 +32,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
+    {ogImage && <meta property="og:url" content={new URL(Astro.url.pathname, 'https://www.mikail.xyz').href} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    {ogImage && <meta name="twitter:card" content="summary_large_image" />}
+    {ogImage && <meta name="twitter:creator" content="@mikail_xyz" />}
+    {ogImage && <meta name="twitter:title" content={title ?? 'Mikail Rahman'} />}
+    {ogImage && <meta name="twitter:description" content={description} />}
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   </head>

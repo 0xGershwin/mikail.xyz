@@ -34,6 +34,7 @@ const onBuilding = Astro.url.pathname.replace(/\/?$/, '/') === b.href;
 
   <div class="rail-foot">
     <ul class="jump" aria-label={home ? 'On this page' : 'On the home page'}>
+      <li><a href={home ? '#blog' : '/#blog'}>Blog</a></li>
       <li><a href={home ? '#wins' : '/#wins'}>Recent wins</a></li>
       <li><a href={home ? '#products' : '/#products'}>Products of my free time</a></li>
     </ul>

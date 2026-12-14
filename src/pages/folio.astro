@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import folio from '../data/folio.json';
 import site from '../data/site.json';
 import { EXT } from '../lib/ext';
+import posts from '../data/posts.json';
+import PostRow from '../components/PostRow.astro';
 
 const entry = (await getEntry('longform', 'folio'))!;
 const { Content } = await render(entry);
@@ -20,6 +22,13 @@ const { Content } = await render(entry);
     ))}
   </div>
   <p class="note">Sign up and you start in practice mode. <a class="u" href={site.links[0].url} {...EXT}>Message me on X</a> to get real money switched&nbsp;on.</p>
+
+  <section class="from-blog" aria-labelledby="h-from-blog">
+    <h2 id="h-from-blog" class="fb-label">From my blog</h2>
+    <ul class="prods blog-list">
+      {posts.map((p) => <PostRow post={p} />)}
+    </ul>
+  </section>
 
   <article class="essay">
     <Content />

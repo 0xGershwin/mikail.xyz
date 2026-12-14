@@ -1,6 +1,11 @@
 [
   {
     "date": "Dec 2026",
+    "title": "A Blog, and the first post",
+    "line": "Home has a new Blog section above Recent wins, and the first post is up: <a href=\"/writing/nobody-opened-a-bank-account-because-of-swift/\">Nobody ever opened a bank account because of SWIFT</a>. The Folio page links to it too."
+  },
+  {
+    "date": "Dec 2026",
     "title": "One rail on every page",
     "line": "On desktop the left rail now stays put on every page and only the content scrolls. Page changes are instant (the cross-page transitions are gone), every outside link opens in a new tab, the Folio preview is a fresh capture, the social links are redrawn, and Recent wins has the updated list."
   },
