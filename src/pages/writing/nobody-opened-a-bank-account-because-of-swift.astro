@@ -1,21 +1,19 @@
 ---
-import { getEntry, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import cover from '../../data/swift-cover.html?raw';
-
-const entry = (await getEntry('longform', 'swift'))!;
-const { Content } = await render(entry);
+// The post's first URL, before the slug matched the headline. Static redirect so old links keep working.
+const to = '/writing/nobody-ever-opened-a-bank-account-because-of-swift/';
+const canonical = new URL(to, Astro.site);
 ---
-<Base title={entry.data.title} description={entry.data.description} image="/img/writing/swift/og.jpg" imageAlt="Nobody ever opened a bank account because of SWIFT" type="article">
-  <header class="fhead post-head">
-    <p class="meta"><a href="/#blog">Blog</a> · <time datetime="2026-12-14">Dec 14, 2026</time> · 11 min read</p>
-    <h1>Nobody ever opened a bank account because of SWIFT.</h1>
-    <p>Why I'm building Folio for the billions of people crypto keeps leaving&nbsp;out.</p>
-  </header>
-
-  <article class="essay post-body">
-    <div class="post-cover" set:html={cover} />
-    <Content />
-    <p class="sig">Mikail · December 14,&nbsp;2026 · <a href="/folio/">More on Folio</a></p>
-  </article>
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Moved · Mikail Rahman</title>
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <link rel="canonical" href={canonical} />
+    <style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:64px 24px;background:#FAFAF8;color:#141413}a{color:inherit}@media (prefers-color-scheme:dark){body{background:#0F0F0E;color:#ECEBE7}}</style>
+  </head>
+  <body>
+    <p>This post moved to <a href={to}>Nobody ever opened a bank account because of SWIFT</a>.</p>
+  </body>
+</html>

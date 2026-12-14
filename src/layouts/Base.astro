@@ -15,8 +15,7 @@ interface Props {
   type?: 'website' | 'article';
 }
 const { title, description = 'Mikail Rahman. Building Folio.', home = false, image, imageAlt, type = 'website' } = Astro.props;
-// Social cards need an absolute URL that resolves; the bare domain only redirects the root, so use www.
-const ogImage = image ? new URL(image, 'https://www.mikail.xyz').href : undefined;
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const fullTitle = title ? `${title} · Mikail Rahman` : 'Mikail Rahman';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -33,7 +32,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
-    {ogImage && <meta property="og:url" content={new URL(Astro.url.pathname, 'https://www.mikail.xyz').href} />}
+    {ogImage && <meta property="og:url" content={canonical.href} />}
     {ogImage && <meta property="og:image" content={ogImage} />}
     {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     {ogImage && <meta name="twitter:card" content="summary_large_image" />}
@@ -57,19 +56,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         )}
       </main>
     </div>
-    <script is:inline>
-      // Desktop: only the pane scrolls, so give it focus (without scrolling) on load and after
-      // in-page jumps. That way Space, Page Down and the arrow keys scroll the content right away.
-      (() => {
-        const pane = document.getElementById('main');
-        const wide = matchMedia('(min-width:1024px)');
-        const focusPane = () => {
-          const a = document.activeElement;
-          if (wide.matches && (!a || a === document.body || pane.contains(a) === false && a.closest('.rail'))) pane.focus({ preventScroll: true });
-        };
-        focusPane();
-        addEventListener('hashchange', focusPane);
-      })();
+    <script>
+      // Client-side navigation (only the pane swaps; the rail stays), pane focus and page hooks.
+      import '../scripts/site.js';
     </script>
   </body>
 </html>

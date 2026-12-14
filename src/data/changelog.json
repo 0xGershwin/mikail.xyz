@@ -2,7 +2,12 @@
   {
     "date": "Dec 2026",
     "title": "A Blog, and the first post",
-    "line": "Home has a new Blog section above Recent wins, and the first post is up: <a href=\"/writing/nobody-opened-a-bank-account-because-of-swift/\">Nobody ever opened a bank account because of SWIFT</a>. The Folio page links to it too."
+    "line": "Home has a new Blog section above Recent wins, and the first post is up: <a href=\"/writing/nobody-ever-opened-a-bank-account-because-of-swift/\">Nobody ever opened a bank account because of SWIFT</a>. The Folio page links to it too."
+  },
+  {
+    "date": "Dec 2026",
+    "title": "Only the content moves",
+    "line": "On desktop, moving between pages now swaps just the right side. The rail stays exactly where it is, the new page slides in from the right, and going back slides it in from the left. Back and Forward return you to where you were on the page. With reduced motion on, pages swap instantly."
   },
   {
     "date": "Dec 2026",

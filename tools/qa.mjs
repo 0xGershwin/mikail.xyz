@@ -6,7 +6,7 @@
 // the ten wins in their exact order, labels and links, and no view-transition rules.
 // Desktop only: the rail never moves (pane scrolled to the bottom, wheel past both ends), the
 // document itself never scrolls, anchors and keyboard scrolling work in the pane, and the rail
-// is pixel-identical across / -> /folio/ -> /puma/.
+// is pixel-identical across / -> /folio/ -> /puma/. Client-side navigation itself: tools/nav-qa.mjs.
 // Usage: node tools/qa.mjs [baseURL] [outDir]   (serve dist/ first, e.g. `npm run preview`)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -46,7 +46,7 @@ const PAGES = [
   ['gershwin-built', '/gershwin/built/'], ['gershwin-bake-offs', '/gershwin/bake-offs/'],
   ['post-bake-off', '/gershwin/one-brief-seven-builds/'], ['post-bots', '/gershwin/team-of-bots/'],
   ['post-voice', '/gershwin/voice-note-to-test-plan/'], ['post-rounds', '/gershwin/four-rounds-of-this-website/'],
-  ['gtii', '/writing/gtii/'], ['changelog', '/changelog/'], ['404', '/404.html'],
+  ['gtii', '/writing/gtii/'], ['post-swift', '/writing/nobody-ever-opened-a-bank-account-because-of-swift/'], ['post-swift-old', '/writing/nobody-opened-a-bank-account-because-of-swift/'], ['changelog', '/changelog/'], ['404', '/404.html'],
 ].filter(([n]) => !ONLY || ONLY.includes(n));
 const VIEWS = [
   ['mobile', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }],
@@ -220,7 +220,7 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
     const tag = `desktop ${scheme}`;
     // anchors: rail jump links scroll the pane; /#products from a subpage lands on the section
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await page.click('.rail .jump a[href="#products"]'); await page.waitForTimeout(400);
+    await page.click('.rail .jump a[href="#products"]'); await page.waitForTimeout(1000);
     const ANCHOR_JS = (id) => { const p = document.getElementById('main'); const top = Math.round(document.getElementById(id).getBoundingClientRect().top); const atEnd = p.scrollTop >= p.scrollHeight - p.clientHeight - 1; return [p.scrollTop, top, document.scrollingElement.scrollTop, top >= 0 && (top < 120 || (atEnd && top < p.clientHeight))]; };
     let pos = await page.evaluate(ANCHOR_JS, 'products');
     console.log(`-- anchors ${tag}: #products click -> pane ${pos[0]}, section top ${pos[1]}, doc ${pos[2]}`);
@@ -237,14 +237,20 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
     if (!(pos[0] > 0 && pos[3])) flag(`${tag}: direct /#products`);
 
     // the rail stays pixel-identical across / -> /folio/ -> /puma/, and no navigation runs a view transition
-    await page.addInitScript(() => { addEventListener('pagereveal', (e) => { sessionStorage.setItem('vt', String(!!e.viewTransition)); }); });
+    // v7: the click is a client-side swap; count any View Transition (cross- or same-document)
+    await page.addInitScript(() => {
+      addEventListener('pagereveal', (e) => { if (e.viewTransition) sessionStorage.setItem('vt', 'true'); });
+      if (document.startViewTransition) { const o = document.startViewTransition.bind(document); document.startViewTransition = (...a) => { sessionStorage.setItem('vt', 'true'); return o(...a); }; }
+    });
     const shots = [];
     const still = async () => { await page.mouse.move(1300, 880); await page.addStyleTag({ content: '.live::after{display:none!important}' /* the live dot's pulse is the one intended animation */ }); await page.waitForTimeout(250); };
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     const clip = await page.evaluate(() => { const r = document.querySelector('.rail').getBoundingClientRect(); return { x: 0, y: 0, width: Math.floor(r.width) - 1, height: Math.floor(r.height) }; });
     await still(); shots.push(await page.screenshot({ clip }));
+    await page.evaluate(() => { window.__same = 1; });
     await page.click('.rail .now-label a'); await page.waitForURL('**/folio/'); await page.waitForLoadState('networkidle');
-    const vt1 = await page.evaluate(() => sessionStorage.getItem('vt'));
+    const vt1 = await page.evaluate(() => sessionStorage.getItem('vt') || 'false');
+    if (!(await page.evaluate(() => window.__same === 1))) flag(`${tag}: rail link click was a full page load (client-side swap expected)`);
     await still(); shots.push(await page.screenshot({ clip }));
     await page.goto(BASE + '/puma/', { waitUntil: 'networkidle' });
     await still(); shots.push(await page.screenshot({ clip }));

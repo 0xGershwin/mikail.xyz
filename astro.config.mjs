@@ -6,7 +6,7 @@ import checkExternal from './src/lib/check-external.mjs';
 
 // Static output (deployed from dist/). External links: see src/lib/ext.ts.
 export default defineConfig({
-  site: 'https://mikail.xyz',
+  site: 'https://www.mikail.xyz',
   output: 'static',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
