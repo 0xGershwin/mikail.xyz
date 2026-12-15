@@ -1,6 +1,16 @@
 [
   {
     "date": "Dec 2026",
+    "title": "The video moves under my name",
+    "line": "It's now the first thing on every screen size, and on desktop it keeps playing while you move around the site. It streams now too, so it starts faster. The Folio page is gone for the moment. <a href=\"/writing/nobody-ever-opened-a-bank-account-because-of-swift/\">The write-up</a> covers Folio and has all its&nbsp;links."
+  },
+  {
+    "date": "Dec 2026",
+    "title": "A video, front and center",
+    "line": "Home now opens with a video: what DeFi has to learn from TradFi. On desktop it's at the top of the right side, and on phones and tablets it takes the place of the Folio screenshot. More to&nbsp;come."
+  },
+  {
+    "date": "Dec 2026",
     "title": "A Blog, and the first post",
     "line": "Home has a new Blog section above Recent wins, and the first post is up: <a href=\"/writing/nobody-ever-opened-a-bank-account-because-of-swift/\">Nobody ever opened a bank account because of SWIFT</a>. The Folio page links to it too."
   },

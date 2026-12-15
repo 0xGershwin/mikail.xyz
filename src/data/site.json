@@ -1,10 +1,10 @@
 {
   "name": "Mikail Rahman",
   "updated": "Dec 2026",
-  "bio": "Studied Computer Science and Math at UWaterloo. Been writing code for the past 10&nbsp;years, and herding agents for the last&nbsp;3. Outside of work, I box. Inside of work, I try to think outside the box (yeah I&nbsp;know).",
-  "building": { "name": "Folio", "href": "/folio/", "caption": "Global exposure to the US&nbsp;Economy" },
+  "bio": "I studied Computer Science and Mathematics at the University of Waterloo, and now I spend most of my waking hours talking to agents. Most of the time I'm hopelessly optimistic, so bear with often wishful&nbsp;thinking.",
+  "cta": { "label": "Read about Folio", "href": "/writing/nobody-ever-opened-a-bank-account-because-of-swift/" },
   "links": [
-    { "label": "X", "icon": "x", "url": "https://x.com/mikail_xyz" },
+    { "label": "Twitter", "icon": "x", "url": "https://x.com/mikail_xyz" },
     { "label": "GitHub", "icon": "github", "url": "https://github.com/MikailR" },
     { "label": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/mikail-rahman/" }
   ]

@@ -14,7 +14,7 @@ const gershwin = defineCollection({
   }),
 });
 
-// Long pages (Folio write-up, take-home case study, GTII report).
+// Long pages (the SWIFT post, GTII report).
 const longform = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/longform' }),
   schema: z.object({

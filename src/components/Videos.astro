@@ -1,0 +1,10 @@
+---
+// The featured video(s), newest first in src/data/videos.json. Lives in the rail, under the bio.
+// Only the first is shown for now. For a carousel or grid, raise FEATURED (or drop the slice)
+// and lay out the cards here; VideoCard, the data and the player script already handle several.
+import videos from '../data/videos.json';
+import VideoCard from './VideoCard.astro';
+
+const FEATURED = 1;
+---
+{videos.slice(0, FEATURED).map((v) => <VideoCard video={v} />)}

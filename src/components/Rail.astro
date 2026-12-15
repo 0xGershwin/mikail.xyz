@@ -2,34 +2,28 @@
 // The left rail. On desktop (>= 1024px) it's on every page and never moves; only the
 // right pane scrolls. Below 1024px it's stacked at the top of home and hidden on subpages
 // (they get a compact back header instead, see Base.astro).
+// The markup must have the same shape on every page: the router patches the live rail in place,
+// and the video in it keeps playing across navigation (see patch() in src/scripts/router.js).
 import site from '../data/site.json';
 import Socials from './Socials.astro';
+import Videos from './Videos.astro';
 
 interface Props { home?: boolean }
 const { home = false } = Astro.props;
-const b = site.building;
-const sizes = '(min-width:1024px) 380px, (min-width:600px) 360px, 100vw';
 const NameTag = home ? 'h1' : 'p';
-const onBuilding = Astro.url.pathname.replace(/\/?$/, '/') === b.href;
+const onCta = Astro.url.pathname.replace(/\/?$/, '/') === site.cta.href;
 ---
 <aside class:list={['rail', { sub: !home }]} aria-label="About Mikail">
-  <div class="id">
-    <a class="who" href="/" aria-current={home ? 'page' : undefined}>
-      <img class="avatar" src="/assets/avatar.jpg" alt="" width="64" height="64" />
-      <NameTag class="nm">{site.name}</NameTag>
-    </a>
-    <p class="bio" set:html={site.bio} />
-  </div>
+  <a class="who" href="/" aria-current={home ? 'page' : undefined}>
+    <img class="avatar" src="/assets/avatar.jpg" alt="" width="64" height="64" />
+    <NameTag class="nm">{site.name}</NameTag>
+  </a>
 
-  <div class="now">
-    <p class="now-label"><span class="live" aria-hidden="true"></span><span>Currently building <a href={b.href} aria-current={onBuilding ? 'page' : undefined}>{b.name}<span class="arrow" aria-hidden="true">&nbsp;→</span></a></span></p>
-    <a class="folio-shot" href={b.href} tabindex="-1" aria-hidden="true">
-      <picture>
-        <source type="image/webp" srcset="/img/folio/tryfolio-760.webp 760w, /img/folio/tryfolio-1280.webp 1280w" sizes={sizes} />
-        <img src="/img/folio/tryfolio-760.jpg" srcset="/img/folio/tryfolio-760.jpg 760w, /img/folio/tryfolio-1280.jpg 1280w" sizes={sizes} alt="" width="1280" height="800" fetchpriority={home ? 'high' : undefined} />
-      </picture>
-    </a>
-    <p class="folio-cap" set:html={b.caption} />
+  <p class="bio" set:html={site.bio} />
+
+  <div class="feature">
+    <Videos />
+    <a class="rail-cta" href={site.cta.href} aria-current={onCta ? 'page' : undefined}>{site.cta.label}<span class="arrow" aria-hidden="true">&nbsp;→</span></a>
   </div>
 
   <div class="rail-foot">

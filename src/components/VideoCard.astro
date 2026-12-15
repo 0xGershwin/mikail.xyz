@@ -1,0 +1,16 @@
+---
+// One video: native player with a poster, and the caption.
+// The markup points at the mp4 so it plays without JS. src/scripts/videos.js switches it to the HLS
+// stream (data-hls). preload="none": nothing is downloaded before you go to play it.
+// data-persist: the router never touches the player, so it keeps playing across pages.
+import type videos from '../data/videos.json';
+
+interface Props { video: (typeof videos)[number] }
+const { video: v } = Astro.props;
+---
+<figure class="video">
+  <div class="video-frame" data-persist>
+    <video src={v.src} data-hls={v.hls} poster={v.poster} width={v.width} height={v.height} controls playsinline preload="none" aria-label={v.title}></video>
+  </div>
+  <figcaption class="video-cap" set:html={v.caption} />
+</figure>

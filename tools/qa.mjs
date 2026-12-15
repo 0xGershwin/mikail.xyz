@@ -6,7 +6,7 @@
 // the ten wins in their exact order, labels and links, and no view-transition rules.
 // Desktop only: the rail never moves (pane scrolled to the bottom, wheel past both ends), the
 // document itself never scrolls, anchors and keyboard scrolling work in the pane, and the rail
-// is pixel-identical across / -> /folio/ -> /puma/. Client-side navigation itself: tools/nav-qa.mjs.
+// is pixel-identical across / -> the write-up -> /puma/. Client-side navigation itself: tools/nav-qa.mjs.
 // Usage: node tools/qa.mjs [baseURL] [outDir]   (serve dist/ first, e.g. `npm run preview`)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -39,10 +39,11 @@ const EXPECTED_WINS = [
   ['Consensus Miami Hackathon', 'EasyA', '3rd', 'CoinDesk Article', 'https://www.coindesk.com/tech/2026/05/08/ai-agents-fueled-a-frenzy-of-startup-building-at-the-consensus-miami-easya-hackathon'],
 ];
 
+const POST = '/writing/nobody-ever-opened-a-bank-account-because-of-swift/';
 const PAGES = [
   ['home', '/'], ['campus-explorer', '/campus-explorer/'], ['glovebox', '/glovebox/'], ['puma', '/puma/'],
   ['doubles-rush', '/doubles-rush/'], ['take-home-redirect', '/take-home/'],
-  ['folio', '/folio/'], ['gershwin', '/gershwin/'], ['gershwin-flows', '/gershwin/flows/'],
+  ['folio-redirect', '/folio/'], ['gershwin', '/gershwin/'], ['gershwin-flows', '/gershwin/flows/'],
   ['gershwin-built', '/gershwin/built/'], ['gershwin-bake-offs', '/gershwin/bake-offs/'],
   ['post-bake-off', '/gershwin/one-brief-seven-builds/'], ['post-bots', '/gershwin/team-of-bots/'],
   ['post-voice', '/gershwin/voice-note-to-test-plan/'], ['post-rounds', '/gershwin/four-rounds-of-this-website/'],
@@ -133,7 +134,7 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
   const ctx = await browser.newContext({ ...vopts, colorScheme: scheme, reducedMotion: process.env.REDUCED ? 'reduce' : 'no-preference', javaScriptEnabled: !process.env.NOJS });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/\/favicon\.ico$/.test(m.location().url)) errors.push(m.text() + ' @ ' + m.location().url); });
   page.on('pageerror', (e) => errors.push(String(e)));
   for (const [name, path] of PAGES) {
     errors.length = 0;
@@ -143,6 +144,13 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
       await page.waitForURL('**/puma/', { timeout: 5000 }).catch(() => {});
       const ok = new URL(page.url()).pathname === '/puma/';
       console.log(`${ok ? 'ok' : '!!'} /take-home/ redirect -> ${new URL(page.url()).pathname} (${vname} ${scheme})`);
+      if (!ok) fails.push(`${tag}: redirect`);
+      continue;
+    }
+    if (name === 'folio-redirect') { // the banked Folio page: must land on the write-up
+      await page.waitForURL('**' + POST, { timeout: 5000 }).catch(() => {});
+      const ok = new URL(page.url()).pathname === POST;
+      console.log(`${ok ? 'ok' : '!!'} /folio/ redirect -> ${new URL(page.url()).pathname} (${vname} ${scheme})`);
       if (!ok) fails.push(`${tag}: redirect`);
       continue;
     }
@@ -168,6 +176,16 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
     if (extBad.length) flag(`${tag}: external links without target/rel: ${extBad.join(', ')}`);
     const vt = await page.evaluate(VT_JS);
     if (vt.length) flag(`${tag}: view-transition rules: ${vt.join(' | ')}`);
+    const gone = ['Currently building', 'Global exposure', 'Watch on X'].filter((t) => text.replace(/\u00a0/g, ' ').includes(t));
+    if (gone.length) flag(`${tag}: removed text is back: ${gone}`);
+    if (/href="[^"]*\/folio\/?["#]/.test(html)) flag(`${tag}: links to /folio/`);
+    const soc = await page.evaluate(() => [...document.querySelectorAll('.soc[href="https://x.com/mikail_xyz"] .soc-l')].map((e) => e.textContent));
+    if (soc.some((t) => t !== 'Twitter')) flag(`${tag}: X button says ${soc}`);
+    if (name === 'post-swift') {
+      const ph = await page.evaluate(() => [document.querySelector('.post-head .meta').textContent.trim(), JSON.stringify([...document.querySelectorAll('.post-head .post-links a')].map((a) => [a.firstChild.textContent, a.href]))]);
+      if (ph[0] !== 'Dec 14, 2026 · 11 min read') flag(`${tag}: meta line "${ph[0]}"`);
+      if (ph[1] !== JSON.stringify([['Website', 'https://tryfolio.io/'], ['X', 'https://x.com/try_folio'], ['Web App', 'https://app.tryfolio.io/']])) flag(`${tag}: Folio links ${ph[1]}`);
+    }
     if (name === 'home') {
       const got = await page.evaluate(WINS_JS);
       if (got.length !== EXPECTED_WINS.length) flag(`${tag}: ${got.length} wins, expected ${EXPECTED_WINS.length}`);
@@ -178,8 +196,6 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
         if (g[6] !== 1) flag(`${tag}: win ${i + 1} place wraps onto ${g[6]} lines`);
       });
       if (JSON.stringify(wins.map((w) => w.place)) !== JSON.stringify(EXPECTED_WINS.map((e) => e[2]))) flag(`${tag}: wins.json places differ`);
-      const cap = await page.evaluate(() => document.querySelector('.folio-cap').textContent.replace(/ /g, ' '));
-      if (cap !== 'Global exposure to the US Economy') flag(`${tag}: Folio caption is "${cap}"`);
     }
     if (vname === 'desktop') {
       // the rail never moves and the document never scrolls
@@ -225,47 +241,49 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
     let pos = await page.evaluate(ANCHOR_JS, 'products');
     console.log(`-- anchors ${tag}: #products click -> pane ${pos[0]}, section top ${pos[1]}, doc ${pos[2]}`);
     if (!(pos[0] > 0 && pos[3] && pos[2] === 0)) flag(`${tag}: #products jump link`);
-    await page.goto(BASE + '/folio/', { waitUntil: 'networkidle' });
+    await page.goto(BASE + POST, { waitUntil: 'networkidle' });
     await page.click('.rail .jump a[href="/#wins"]'); await page.waitForURL('**/#wins'); await page.waitForTimeout(500);
     pos = await page.evaluate(ANCHOR_JS, 'wins');
-    console.log(`   /folio/ -> /#wins: section top ${pos[1]}`);
+    console.log(`   write-up -> /#wins: section top ${pos[1]}`);
     if (!pos[3]) flag(`${tag}: /#wins from a subpage`);
-    await page.goto(BASE + '/folio/', { waitUntil: 'networkidle' });
+    await page.goto(BASE + POST, { waitUntil: 'networkidle' });
     await page.goto(BASE + '/#products', { waitUntil: 'networkidle' }); await page.waitForTimeout(300);
     pos = await page.evaluate(ANCHOR_JS, 'products');
     console.log(`   direct /#products: pane ${pos[0]}, section top ${pos[1]}`);
     if (!(pos[0] > 0 && pos[3])) flag(`${tag}: direct /#products`);
 
-    // the rail stays pixel-identical across / -> /folio/ -> /puma/, and no navigation runs a view transition
+    // the rail stays pixel-identical across / -> the write-up -> /puma/, and no navigation runs a view transition
     // v7: the click is a client-side swap; count any View Transition (cross- or same-document)
     await page.addInitScript(() => {
       addEventListener('pagereveal', (e) => { if (e.viewTransition) sessionStorage.setItem('vt', 'true'); });
       if (document.startViewTransition) { const o = document.startViewTransition.bind(document); document.startViewTransition = (...a) => { sessionStorage.setItem('vt', 'true'); return o(...a); }; }
     });
     const shots = [];
-    const still = async () => { await page.mouse.move(1300, 880); await page.addStyleTag({ content: '.live::after{display:none!important}' /* the live dot's pulse is the one intended animation */ }); await page.waitForTimeout(250); };
+    const still = async () => { await page.mouse.move(1300, 880); await page.waitForTimeout(1600); /* Chrome's own spinner turns once, for about a second, on any preload="none" video */ };
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     const clip = await page.evaluate(() => { const r = document.querySelector('.rail').getBoundingClientRect(); return { x: 0, y: 0, width: Math.floor(r.width) - 1, height: Math.floor(r.height) }; });
     await still(); shots.push(await page.screenshot({ clip }));
     await page.evaluate(() => { window.__same = 1; });
-    await page.click('.rail .now-label a'); await page.waitForURL('**/folio/'); await page.waitForLoadState('networkidle');
+    await page.click('.rail .rail-cta'); await page.waitForURL('**' + POST); await page.waitForLoadState('networkidle');
     const vt1 = await page.evaluate(() => sessionStorage.getItem('vt') || 'false');
     if (!(await page.evaluate(() => window.__same === 1))) flag(`${tag}: rail link click was a full page load (client-side swap expected)`);
     await still(); shots.push(await page.screenshot({ clip }));
     await page.goto(BASE + '/puma/', { waitUntil: 'networkidle' });
     await still(); shots.push(await page.screenshot({ clip }));
-    const pairDiff = async (a, b) => page.evaluate(async ([a, b]) => {
+    // inside the video, Chrome re-rasters the scaled poster and its control icons by itself (up to 14 levels)
+    const frame = await page.evaluate(() => { const f = document.querySelector('.rail .video-frame').getBoundingClientRect(); return [f.left, f.top, f.right, f.bottom]; });
+    const pairDiff = async (a, b) => page.evaluate(async ([a, b, f]) => {
       const load = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = 'data:image/png;base64,' + s; });
       const [ia, ib] = await Promise.all([load(a), load(b)]);
       const c = new OffscreenCanvas(ia.width, ia.height); const x = c.getContext('2d', { willReadFrequently: true });
       x.drawImage(ia, 0, 0); const da = x.getImageData(0, 0, ia.width, ia.height).data;
       x.clearRect(0, 0, ia.width, ia.height); x.drawImage(ib, 0, 0); const db = x.getImageData(0, 0, ia.width, ia.height).data;
-      let n = 0; for (let i = 0; i < da.length; i += 4) if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 6) n++;
+      let n = 0; for (let i = 0; i < da.length; i += 4) { const x = (i / 4) % ia.width, y = Math.floor(i / 4 / ia.width), inVideo = x >= f[0] - 1 && x <= f[2] && y >= f[1] - 1 && y <= f[3]; if (inVideo ? [0, 1, 2].some((c) => Math.abs(da[i + c] - db[i + c]) > 16) : Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 6) n++; }
       return n;
-    }, [a.toString('base64'), b.toString('base64')]);
+    }, [a.toString('base64'), b.toString('base64'), frame]);
     if (process.env.KEEP_RAIL) shots.forEach((b, i) => fs.writeFileSync(`${OUT}/rail-${scheme}-${i}.png`, b));
     const d1 = await pairDiff(shots[0], shots[1]), d2 = await pairDiff(shots[1], shots[2]);
-    console.log(`-- rail across / -> /folio/ -> /puma/ ${tag}: ${d1} and ${d2} px differ; view transition on navigation: ${vt1}`);
+    console.log(`-- rail across / -> write-up -> /puma/ ${tag}: ${d1} and ${d2} px differ; view transition on navigation: ${vt1}`);
     if (d1 || d2) flag(`${tag}: rail differs across pages (${d1}, ${d2} px)`);
     if (vt1 !== 'false') flag(`${tag}: navigation ran a view transition (${vt1})`);
   }
@@ -273,7 +291,7 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
 }
 // internal link check
 const bad = [];
-for (const h of (process.env.NOJS ? [] : internal)) { const r = await fetch(BASE + h); if (r.status !== 200) bad.push(`${h} -> ${r.status}`); }
+for (const h of (process.env.NOJS ? [] : internal)) { const r = await fetch(BASE + h); await r.arrayBuffer(); /* left unread, undici can crash the run: assert(!this.paused) */ if (r.status !== 200) bad.push(`${h} -> ${r.status}`); }
 console.log(`internal links checked: ${internal.size}; bad: ${bad.length ? bad.join(', ') : 'none'}`);
 fs.writeFileSync(`${OUT}/report.json`, JSON.stringify({ report, fails, bad }, null, 2));
 await browser.close();

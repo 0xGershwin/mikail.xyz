@@ -1,8 +1,7 @@
 // v7 navigation QA: client-side navigation with a sliding right pane.
 // Desktop 1440x900 (light + dark): records every compositor frame (CDP screencast, PNG) during
-// home -> /folio/, "← Home", browser Back, browser Forward, home -> /gershwin/ -> a post, and
-// asserts the rail region is byte-identical to the pre-click frame on every frame (the live dot's
-// breathing halo is masked: it is the one intended animation), the rail's box never changes, the
+// home -> the write-up, "← Home", browser Back, browser Forward, home -> /gershwin/ -> a post, and
+// asserts the rail region is byte-identical to the pre-click frame on every frame, the rail's box never changes, the
 // rail is the same DOM node, the document never scrolls, the pane really slides (forward from the
 // right, back from the left), and no View Transition is ever started. Plus scroll restoration,
 // reduced motion, head/meta updates, Gershwin filters and jump links after client nav, fallbacks
@@ -18,7 +17,8 @@ const pwPath = process.env.PLAYWRIGHT_CORE || [
 const { chromium } = require(pwPath);
 
 const BASE = process.argv[2] || 'http://localhost:4870';
-const OUT = process.argv[3] || '/workspace/mikail-xyz-site-shots-v7/qa-claude';
+const OUT = process.argv[3] || '/workspace/mikail-xyz-site-shots-v8b/qa-claude';
+const POST = '/writing/nobody-ever-opened-a-bank-account-because-of-swift/';
 fs.mkdirSync(OUT, { recursive: true });
 const fails = [];
 const stats = {};
@@ -46,7 +46,7 @@ const INIT = () => {
         t: performance.now(), path: location.pathname, tx: m ? m.m41 : 0, op: cs ? +cs.opacity : 1,
         rail: [rr.x, rr.y, rr.width, rr.height].join(','), same: r === window.__railNode,
         doc: document.scrollingElement.scrollTop, pane: p.scrollTop, bg: getComputedStyle(document.body).backgroundColor,
-        htmlBg: getComputedStyle(document.documentElement).backgroundColor, anims: document.getAnimations().filter((a) => a.playState === 'running' && !(a.effect?.target?.classList?.contains('live'))).length,
+        htmlBg: getComputedStyle(document.documentElement).backgroundColor, anims: document.getAnimations().filter((a) => a.playState === 'running').length,
       });
       requestAnimationFrame(tick);
     };
@@ -55,7 +55,7 @@ const INIT = () => {
   window.__stopRec = () => { const r = window.__rec; window.__rec = null; return r; };
 };
 
-const settle = (page) => page.waitForFunction(() => !document.documentElement.dataset.nav && document.getAnimations().filter((a) => !a.effect?.target?.classList?.contains('live')).every((a) => a.playState !== 'running'), null, { timeout: 4000 }).catch(() => {});
+const settle = (page) => page.waitForFunction(() => !document.documentElement.dataset.nav && document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 4000 }).catch(() => {});
 
 // Record one navigation: screencast frames + per-rAF state. `act` performs the navigation.
 async function record(page, cdp, act, waitPath) {
@@ -79,9 +79,9 @@ async function record(page, cdp, act, waitPath) {
   return { base: before[before.length - 1] || frames[0], after, rec };
 }
 
-// Compare the rail region of every frame to the base frame (exact bytes, live-dot halo masked),
+// Compare the rail region of every frame to the base frame (exact bytes; a small tolerance inside the video),
 // and count how much the pane region changes between consecutive frames.
-const compare = (base, frames, rail, mask, paneX) => decoder.evaluate(async ({ base, frames, rail, mask, paneX }) => {
+const compare = (base, frames, rail, video, paneX) => decoder.evaluate(async ({ base, frames, rail, video, paneX }) => {
   const load = async (s) => createImageBitmap(await (await fetch('data:image/png;base64,' + s)).blob());
   const px = async (s) => { const b = await load(s); const c = new OffscreenCanvas(b.width, b.height); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); return { w: b.width, h: b.height, d: x.getImageData(0, 0, b.width, b.height).data }; };
   const B = await px(base);
@@ -91,8 +91,10 @@ const compare = (base, frames, rail, mask, paneX) => decoder.evaluate(async ({ b
     const F = await px(f);
     let n = 0;
     for (let y = 0; y < Math.min(rail.h, F.h); y++) for (let x = 0; x < rail.w; x++) {
-      if (x >= mask.x && x < mask.x + mask.w && y >= mask.y && y < mask.y + mask.h) continue;
       const i = (y * F.w + x) * 4;
+      // Chrome re-rasters the scaled poster (1 or 2 levels out of 255) and the edges of its control icons
+      // (up to 14) by itself, navigation or not; a blank or reloaded player is far beyond 16
+      if (x >= video.x && x < video.r && y >= video.y && y < video.b && [0, 1, 2].every((c) => Math.abs(F.d[i + c] - B.d[i + c]) <= 16)) continue;
       if (F.d[i] !== B.d[i] || F.d[i + 1] !== B.d[i + 1] || F.d[i + 2] !== B.d[i + 2] || F.d[i + 3] !== B.d[i + 3]) { n++; if (!out.where) out.where = [x, y, [...B.d.slice(i, i + 4)], [...F.d.slice(i, i + 4)]]; }
     }
     out.railDiff.push(n);
@@ -102,7 +104,7 @@ const compare = (base, frames, rail, mask, paneX) => decoder.evaluate(async ({ b
     prev = F;
   }
   return out;
-}, { base, frames, rail, mask, paneX });
+}, { base, frames, rail, video, paneX });
 
 const errorsOf = (page) => { const e = []; page.on('console', (m) => { if (m.type() === 'error') e.push(m.text()); }); page.on('pageerror', (x) => e.push(String(x))); return e; };
 const marker = (page) => page.evaluate(() => { window.__marker = Math.random(); window.__railNode = document.querySelector('.rail'); return window.__marker; });
@@ -121,8 +123,9 @@ for (const scheme of ['light', 'dark']) {
   await page.evaluate(() => document.fonts.ready);
   const m0 = await marker(page);
   const geo = await page.evaluate(() => {
-    const r = document.querySelector('.rail').getBoundingClientRect(), d = document.querySelector('.rail .live').getBoundingClientRect();
-    return { rail: { w: Math.floor(r.width), h: Math.floor(r.height) }, mask: { x: Math.floor(d.x) - 12, y: Math.floor(d.y) - 12, w: Math.ceil(d.width) + 24, h: Math.ceil(d.height) + 24 }, paneX: Math.ceil(r.right) + 1, vtName: getComputedStyle(document.documentElement).viewTransitionName };
+    const r = document.querySelector('.rail').getBoundingClientRect();
+    const f = document.querySelector('.rail .video-frame').getBoundingClientRect();
+    return { rail: { w: Math.floor(r.width), h: Math.floor(r.height) }, video: { x: Math.floor(f.x), y: Math.floor(f.y), r: Math.ceil(f.right), b: Math.ceil(f.bottom) }, paneX: Math.ceil(r.right) + 1, vtName: getComputedStyle(document.documentElement).viewTransitionName };
   });
   // Chrome's UA sheet gives :root view-transition-name "root"; no author rule may set or animate it
   const vtRules = await page.evaluate(() => { const hits = []; for (const sh of document.styleSheets) { try { for (const r of sh.cssRules) if (/view-transition/i.test(r.cssText)) hits.push(r.cssText.slice(0, 60)); } catch {} } return hits; });
@@ -132,7 +135,7 @@ for (const scheme of ['light', 'dark']) {
 
   const check = async (name, act, waitPath, expectDir) => {
     const { base, after, rec } = await record(page, cdp, act, waitPath);
-    const cmp = await compare(base.data, after.map((f) => f.data), geo.rail, geo.mask, geo.paneX);
+    const cmp = await compare(base.data, after.map((f) => f.data), geo.rail, geo.video, geo.paneX);
     const path = await page.evaluate(() => location.pathname);
     const railBad = cmp.railDiff.filter((n) => n > 0).length;
     const moving = rec.filter((r) => r.tx !== 0 || r.op < 1);
@@ -166,8 +169,8 @@ for (const scheme of ['light', 'dark']) {
   };
 
   // hover the rail link first so the hover state is in the base frame (the same node keeps it)
-  await page.hover('.rail .now-label a'); await page.waitForTimeout(400);
-  const fwdFrames = await check('home -> /folio/ (rail link)', () => page.click('.rail .now-label a'), '/folio/', 'forward');
+  await page.hover('.rail .rail-cta'); await page.waitForTimeout(400);
+  const fwdFrames = await check('home -> write-up (rail link)', () => page.click('.rail .rail-cta'), POST, 'forward');
   // a mid-transition still for the record
   if (fwdFrames.length > 4) fs.writeFileSync(`${OUT}/mid-forward-${scheme}.png`, Buffer.from(fwdFrames[3].data, 'base64'));
   // keyboard: Page Down scrolls the pane right after a client nav
@@ -177,7 +180,7 @@ for (const scheme of ['light', 'dark']) {
   await page.evaluate(() => { document.getElementById('main').scrollTop = 0; });
   await page.mouse.move(1000, 300);
   await check('"← Home" click', () => page.click('.back-d'), '/', 'back');
-  await check('browser Back', () => page.goBack({ waitUntil: 'commit' }), '/folio/', 'back');
+  await check('browser Back', () => page.goBack({ waitUntil: 'commit' }), POST, 'back');
   await check('browser Forward', () => page.goForward({ waitUntil: 'commit' }), '/', 'forward');
   await check('home -> /gershwin/', () => page.click('.pane a.prod[href="/gershwin/"]'), '/gershwin/', 'forward');
   await check('/gershwin/ -> post', () => page.click('.pane a.post2[href="/gershwin/one-brief-seven-builds/"]'), '/gershwin/one-brief-seven-builds/', 'forward');
@@ -207,15 +210,15 @@ for (const scheme of ['light', 'dark']) {
   const ann = await page.evaluate(() => document.querySelector('[aria-live="assertive"]')?.textContent);
   if (!ann) flag(`${tag}: no route announcement`); else ok(`route announced: "${ann}"`);
 
-  // scroll restoration: home offset survives /folio/ and Back
+  // scroll restoration: home offset survives the write-up and Back
   const h0 = await page.evaluate(() => { const p = document.getElementById('main'); p.scrollTop = Math.min(400, p.scrollHeight - p.clientHeight - 50); return p.scrollTop; });
   await page.waitForTimeout(100);
-  await page.click('.rail .now-label a'); await page.waitForFunction(() => location.pathname === '/folio/'); await settle(page);
+  await page.click('.rail .rail-cta'); await page.waitForFunction((p) => location.pathname === p, POST); await settle(page);
   const s1 = await page.evaluate(() => document.getElementById('main').scrollTop);
   await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => location.pathname === '/'); await settle(page);
   const s2 = await page.evaluate(() => document.getElementById('main').scrollTop);
   stats[`${tag} scroll home`] = { afterForward: s1, afterBack: s2 };
-  if (!(h0 > 0) || s1 !== 0 || Math.abs(s2 - h0) > 1) flag(`${tag}: scroll restore home (${h0}: forward ${s1}, back ${s2})`); else ok(`scroll: home at ${h0} -> /folio/ at ${s1} -> Back restores ${s2}`);
+  if (!(h0 > 0) || s1 !== 0 || Math.abs(s2 - h0) > 1) flag(`${tag}: scroll restore home (${h0}: forward ${s1}, back ${s2})`); else ok(`scroll: home at ${h0} -> write-up at ${s1} -> Back restores ${s2}`);
   // long subpage: GTII scrolled, "← Home" (top of home), Back restores GTII offset
   await page.evaluate(() => { const a = document.createElement('a'); a.href = '/writing/gtii/'; document.getElementById('main').append(a); a.click(); });
   await page.waitForFunction(() => location.pathname === '/writing/gtii/'); await settle(page);
@@ -303,7 +306,7 @@ for (const scheme of ['light', 'dark']) {
   const errors = errorsOf(page);
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   const m = await marker(page);
-  for (const [sel, to] of [['.rail .now-label a', '/folio/'], ['.back-d', '/'], ['.pane a.prod[href="/puma/"]', '/puma/']]) {
+  for (const [sel, to] of [['.rail .rail-cta', POST], ['.back-d', '/'], ['.pane a.prod[href="/puma/"]', '/puma/']]) {
     await page.evaluate(() => window.__startRec());
     await page.click(sel);
     await page.waitForFunction((p) => location.pathname === p, to); await page.waitForTimeout(500);

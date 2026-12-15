@@ -5,6 +5,8 @@
 // non-HTML, a non-200 response, a page without the shell) falls back to a normal page load.
 // Pages hook in with `onPageLoad(fn)`: it runs on the first load and after every client swap.
 
+import { pauseHiddenVideos } from './videos.js';
+
 const wide = matchMedia('(min-width:1024px)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const EASE = 'cubic-bezier(.22,1,.36,1)';
@@ -81,15 +83,19 @@ const syncHead = (doc) => {
 };
 
 // Patch the live rail to match the incoming one without replacing it: attributes and text are
-// copied over; only an element whose tag changed (h1 on home, p elsewhere) is swapped.
+// copied over; only an element whose tag changed (h1 on home, p elsewhere) is swapped. Anything
+// marked data-persist (the rail video) is left alone, subtree and all, so playback never notices.
+const KEEP = '[data-persist]';
+const keeps = (el) => el.nodeType === 1 && (el.matches(KEEP) || !!el.querySelector(KEEP));
 const patch = (o, n) => {
-  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { o.replaceWith(document.importNode(n, true)); return; }
+  if (o.nodeType === 1 && o.matches(KEEP)) return;
+  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { if (!keeps(o)) o.replaceWith(document.importNode(n, true)); return; }
   if (o.nodeType === 3) { if (o.data !== n.data) o.data = n.data; return; }
   if (o.nodeType !== 1) return;
   for (const { name } of [...o.attributes]) if (!n.hasAttribute(name)) o.removeAttribute(name);
   for (const { name, value } of n.attributes) if (o.getAttribute(name) !== value) o.setAttribute(name, value);
   const oc = [...o.childNodes], nc = [...n.childNodes];
-  if (oc.length !== nc.length) { o.replaceChildren(...nc.map((c) => document.importNode(c, true))); return; }
+  if (oc.length !== nc.length) { if (!keeps(o)) o.replaceChildren(...nc.map((c) => document.importNode(c, true))); return; }
   oc.forEach((c, i) => patch(c, nc[i]));
 };
 
@@ -150,6 +156,7 @@ async function go(url, dir, mode, y) {
   syncHead(doc);
   document.body.className = doc.body.className;
   patch(oRail, nRail);
+  pauseHiddenVideos(); // below 1024px subpages hide the rail: no sound from a video nobody can see
   const p = pane();
   p.replaceChildren(...[...nMain.childNodes].map((c) => document.importNode(c, true)));
   for (const s of p.querySelectorAll('script')) { const c = document.createElement('script'); for (const a of s.attributes) c.setAttribute(a.name, a.value); c.textContent = s.textContent; s.replaceWith(c); }

@@ -1,36 +1,20 @@
 ---
-import { getEntry, render } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import folio from '../data/folio.json';
-import site from '../data/site.json';
-import { EXT } from '../lib/ext';
-import posts from '../data/posts.json';
-import PostRow from '../components/PostRow.astro';
-
-const entry = (await getEntry('longform', 'folio'))!;
-const { Content } = await render(entry);
+// The Folio page is banked in src/_banked/folio/ (its README says how to bring it back).
+// Until then this static redirect sends old links to the write-up.
+const to = '/writing/nobody-ever-opened-a-bank-account-because-of-swift/';
+const canonical = new URL(to, Astro.site);
 ---
-<Base title="Folio" description={entry.data.description}>
-  <header class="fhead">
-    <h1>Folio</h1>
-    <p>US stocks for people who can’t easily buy them&nbsp;today.</p>
-  </header>
-
-  <div class="links">
-    {folio.links.map((l) => (
-      <a class="lk" href={l.url} {...EXT}><span class="k">{l.key}</span><span class="v">{l.value}</span><span class="a" aria-hidden="true">↗</span></a>
-    ))}
-  </div>
-  <p class="note">Sign up and you start in practice mode. <a class="u" href={site.links[0].url} {...EXT}>Message me on X</a> to get real money switched&nbsp;on.</p>
-
-  <section class="from-blog" aria-labelledby="h-from-blog">
-    <h2 id="h-from-blog" class="fb-label">From my blog</h2>
-    <ul class="prods blog-list">
-      {posts.map((p) => <PostRow post={p} />)}
-    </ul>
-  </section>
-
-  <article class="essay">
-    <Content />
-  </article>
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Moved · Mikail Rahman</title>
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <link rel="canonical" href={canonical} />
+    <style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:64px 24px;background:#FAFAF8;color:#141413}a{color:inherit}@media (prefers-color-scheme:dark){body{background:#0F0F0E;color:#ECEBE7}}</style>
+  </head>
+  <body>
+    <p>You can read about Folio in <a href={to}>Nobody ever opened a bank account because of SWIFT</a>.</p>
+  </body>
+</html>

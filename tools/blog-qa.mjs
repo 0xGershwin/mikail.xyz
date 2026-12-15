@@ -1,6 +1,6 @@
 // Blog QA on the v7 router: the post and blog rows after client-side swaps.
 // Home -> post (slide from the right, rail untouched), footnote anchors and chart zoom links after
-// the swap, "← Home" (slide from the left), Folio -> post, Back/Forward, the old slug's redirect,
+// the swap, "← Home" (slide from the left), the rail CTA -> post, Back/Forward, the old slug and /folio/ redirects,
 // canonical / og tags, console errors, and failed image requests. 1440x900 and 390x844.
 // Usage: node tools/blog-qa.mjs [baseURL] [outDir]   (serve dist/ first)
 import { createRequire } from 'node:module';
@@ -92,11 +92,15 @@ async function run(name, ctxOpts) {
   await page.goForward({ waitUntil: 'commit' }); await page.waitForFunction(() => location.pathname === '/'); await settle();
   ok(await stillSame(), 'browser Forward to home was client-side');
 
-  // Folio page row -> post
-  await page.click('.rail .now-label a'); await page.waitForFunction(() => location.pathname === '/folio/'); await settle();
-  ok(await page.evaluate(() => !!document.querySelector('.from-blog a.prod')), 'Folio page shows the blog row');
-  await page.click('.from-blog a.prod'); await page.waitForFunction((p) => location.pathname === p, POST); await settle();
-  ok(await stillSame(), 'Folio -> post was client-side');
+  // the rail's "Read about Folio" -> post: no "Blog" label, the three Folio links under the subtitle
+  await page.evaluate(() => { window.__slides = []; });
+  await page.click('.rail .rail-cta'); await page.waitForFunction((p) => location.pathname === p, POST); await settle();
+  ok((await stillSame()) && /translateX\(32px\)/.test((await page.evaluate(() => window.__slides))[0] || ''), '"Read about Folio" -> post was client-side, sliding in from the right');
+  ok(await page.evaluate(() => document.querySelector('.rail-cta').getAttribute('aria-current') === 'page'), 'the rail link is marked as the current page');
+  const head = await page.evaluate(() => ({ meta: document.querySelector('.post-head .meta').textContent.trim(), links: [...document.querySelectorAll('.post-links a')].map((a) => [a.firstChild.textContent, a.getAttribute('href'), a.target, a.rel].join(' ')), rows: new Set([...document.querySelectorAll('.post-links a')].map((a) => Math.round(a.getBoundingClientRect().top))).size, folio: document.querySelectorAll('a[href^="/folio"]').length }));
+  ok(head.meta === 'Dec 14, 2026 · 11 min read', 'meta line: ' + head.meta);
+  ok(JSON.stringify(head.links) === JSON.stringify(['Website https://tryfolio.io', 'X https://x.com/try_folio', 'Web App https://app.tryfolio.io'].map((l) => l + ' _blank noopener noreferrer')) && head.rows === 1, 'Folio links on one row: ' + head.links.map((l) => l.split(' _')[0]).join(', '));
+  ok(head.folio === 0, 'no links to /folio/');
   await page.screenshot({ path: OUT + '/' + name + '-post-top.png' });
 
   // rail "Blog" jump link from the post lands on the section
@@ -113,6 +117,11 @@ async function run(name, ctxOpts) {
   const p2 = await ctx.newPage(); await p2.goto(BASE + OLD, { waitUntil: 'load' }); await p2.waitForFunction((p) => location.pathname === p, POST, { timeout: 5000 }).catch(() => {});
   ok(p2.url().endsWith(POST), 'old slug lands on the new post in a browser');
   await p2.close();
+  const fh = await (await page.request.get(BASE + '/folio/')).text();
+  ok(fh.includes('http-equiv="refresh" content="0; url=' + POST + '"') && fh.includes('rel="canonical" href="https://www.mikail.xyz' + POST + '"'), '/folio/ serves a meta-refresh + canonical page');
+  const p3 = await ctx.newPage(); await p3.goto(BASE + '/folio/', { waitUntil: 'load' }); await p3.waitForFunction((p) => location.pathname === p, POST, { timeout: 5000 }).catch(() => {});
+  ok(p3.url().endsWith(POST), '/folio/ lands on the write-up in a browser');
+  await p3.close();
 
   ok(errors.length === 0, 'console errors: ' + errors.length + (errors.length ? ' ' + errors.slice(0, 3).join(' | ') : ''));
   ok(badReq.length === 0, 'failed requests: ' + badReq.length + (badReq.length ? ' ' + badReq.slice(0, 3).join(' | ') : ''));
