@@ -21,6 +21,9 @@ const onCta = Astro.url.pathname.replace(/\/?$/, '/') === site.cta.href;
 
   <p class="bio" set:html={site.bio} />
 
+  {/* shown here below 1024px, in .rail-foot from 1024px */}
+  <Socials class="rail-soc-m" />
+
   <div class="feature">
     <Videos />
     <a class="rail-cta" href={site.cta.href} aria-current={onCta ? 'page' : undefined}>{site.cta.label}<span class="arrow" aria-hidden="true">&nbsp;→</span></a>

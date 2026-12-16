@@ -2,7 +2,15 @@
 
 Local prototype only. Nothing is pushed or deployed, and no remote is set. The operator deploys `dist/` to Cloudflare Pages.
 
-## v8d: new bio and caption, flush caption (this round)
+## v8e: no nav links on mobile (this round)
+
+Built from `_inputs/BRIEF-v8e.md`. Build, names check and one `tools/video-qa.mjs` run.
+
+- **Rail nav links** (Blog, Recent wins, Products of my free time) are `display: none` below 1024px. The socials' own 18px top margin went with them there, so they sit 20px under "Read about Folio →". Desktop is unchanged.
+- **`tools/video-qa.mjs`** expects the current rail order and caption, and checks the links are hidden below 1024px and visible above.
+- **Open:** video-qa has one failure, 1280x640. The desktop rail scrolls by 20px there; the check wants it to fit from 640px tall.
+
+## v8d: new bio and caption, flush caption
 
 Built from `_inputs/BRIEF-v8d.md`. Build and names check only, plus a one-off line measurement.
 

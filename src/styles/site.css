@@ -61,19 +61,21 @@ a:hover > .ext{transform:translate(1px,-1px);color:var(--ink-2)}
 .avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block;flex:none;outline:1px solid var(--frame);outline-offset:-1px}
 .rail .nm{font-size:26px;line-height:1.1;font-weight:600;letter-spacing:-.025em;white-space:nowrap;transition:color .18s var(--ease-settle)}
 .rail.sub .who:hover .nm{color:var(--ink-2)}
-/* who, then the bio, then the video with its caption and the link to the write-up */
+/* who, bio, socials, then the video with its caption and the link to the write-up. From 1024px the
+   socials sit at the bottom under the nav links instead: the markup has both spots and only one is
+   displayed, so Tab follows what's on screen at every width. */
+.rail-soc-m{margin-top:20px}
 .feature{margin-top:24px}
 .rail-cta{display:inline-block;margin-top:16px;font-size:16px;line-height:1.4;font-weight:560;border-bottom:1px solid var(--ink-3);padding-bottom:1px;transition:border-color .18s var(--ease-settle)}
 .rail-cta:hover{border-color:var(--ink)}
 .rail-cta:hover .arrow{transform:translateX(3px)}
 .bio{margin-top:20px;text-wrap:wrap;font-size:16px;line-height:1.6;color:var(--ink-2)}
-.rail-foot{margin-top:20px}
+.rail-foot{display:none} /* desktop only: shown from 1024px */
 .jump{list-style:none}
 .jump a{display:inline-block;padding:5px 0;font-size:15px;color:var(--ink-2);transition:color .18s var(--ease-settle)}
 .jump a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 
 /* socials: hairline pills with a 16px monochrome mark, label and a small arrow */
-.rail-soc{margin-top:18px}
 .socials{display:flex;flex-wrap:wrap;gap:8px}
 .soc{--h:32px;display:inline-flex;align-items:center;gap:7px;height:var(--h);padding:0 10px 0 9px;border-radius:8px;
   font-size:13.5px;line-height:1;font-weight:500;letter-spacing:-.003em;color:var(--ink);background:transparent;
@@ -187,7 +189,8 @@ a:hover > .ext{transform:translate(1px,-1px);color:var(--ink-2)}
   .who{gap:16px}
   .rail .nm{font-size:clamp(28px,2.25vw,32px)}
   .bio{margin-top:22px;font-size:16px}
-  .rail-foot{margin-top:auto;padding-top:24px}
+  .rail-soc-m{display:none}
+  .rail-foot{display:block;margin-top:auto;padding-top:24px}
   .jump a{padding:3px 0}
   .rail-soc{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
   .canvas{padding:52px var(--pane-x) 0;max-width:1040px;margin:0 auto}
