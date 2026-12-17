@@ -3,7 +3,7 @@
 // broken or unloaded images (after scrolling through so lazy images load), console errors,
 // no email address or mailto, no mention of the company behind the take-home (checked by hash,
 // see tools/names.mjs), every external link opens in a new tab with rel="noopener noreferrer",
-// the ten wins in their exact order, labels and links, and no view-transition rules.
+// the eleven wins in their exact order, labels and links, and no view-transition rules.
 // Desktop only: the rail never moves (pane scrolled to the bottom, wheel past both ends), the
 // document itself never scrolls, anchors and keyboard scrolling work in the pane, and the rail
 // is pixel-identical across / -> the write-up -> /puma/. Client-side navigation itself: tools/nav-qa.mjs.
@@ -25,8 +25,9 @@ const OUT = process.argv[3] || 'qa/tmp';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 fs.mkdirSync(OUT, { recursive: true });
 
-// The exact list from BRIEF-v6, independent of wins.json so a data slip is caught.
+// The exact list from BRIEF-v6 plus the v9 row, independent of wins.json so a data slip is caught.
 const EXPECTED_WINS = [
+  ["Colosseum Crypto World's Fair", 'Tokenized equities for non crypto natives', 'Winner', 'Folio', 'https://colosseum.com/arena/projects/folio'],
   ['Colosseum Canada Demo Day', 'Tokenized equities for non crypto natives', '1st', 'Folio', 'https://superteam.fun/earn/listing/worlds-fair-canada'],
   ['ETHGlobal HackMoney', 'Prediction Markets', 'Finalist', 'PulsePlay', 'https://ethglobal.com/showcase/pulseplay-j9e7x'],
   ['ETHGlobal Open Agents', 'Autonomous Agentic Gaming', 'Finalist', 'Clan World', 'https://ethglobal.com/showcase/clan-world-aelder-g4i6y'],
@@ -178,7 +179,7 @@ for (const [vname, vopts] of VIEWS) for (const scheme of SCHEMES) {
     if (vt.length) flag(`${tag}: view-transition rules: ${vt.join(' | ')}`);
     const gone = ['Currently building', 'Global exposure', 'Watch on X'].filter((t) => text.replace(/\u00a0/g, ' ').includes(t));
     if (gone.length) flag(`${tag}: removed text is back: ${gone}`);
-    if (/href="[^"]*\/folio\/?["#]/.test(html)) flag(`${tag}: links to /folio/`);
+    if (/href="(?:https?:\/\/(?:www\.)?mikail\.xyz)?\/folio\/?["#]/.test(html)) flag(`${tag}: links to /folio/`);
     const soc = await page.evaluate(() => [...document.querySelectorAll('.soc[href="https://x.com/mikail_xyz"] .soc-l')].map((e) => e.textContent));
     if (soc.some((t) => t !== 'Twitter')) flag(`${tag}: X button says ${soc}`);
     if (name === 'post-swift') {
