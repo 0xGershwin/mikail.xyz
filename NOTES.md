@@ -2,6 +2,8 @@
 
 Local prototype only. Nothing is pushed or deployed, and no remote is set. The operator deploys `dist/` to Cloudflare Pages.
 
+**QA:** after `npm run build`, `npm run qa` serves `dist/` on a free port, runs `tools/qa.mjs` and always shuts the server down; passing a URL still works (`npm run qa -- <url> [outDir]`, no server started).
+
 ## v8e: no nav links on mobile (this round)
 
 Built from `_inputs/BRIEF-v8e.md`. Build, names check and one `tools/video-qa.mjs` run.
